@@ -16,7 +16,6 @@ suppressPackageStartupMessages({
   library(scales)       # for clean percentage and comma labels
 })
 
-# Locate dataset.xlsx cleanly whether run from d:/Final_Project or individual/
 if (file.exists("dataset.xlsx")) {
   dataset_file <- "dataset.xlsx"
   out_dir      <- file.path("individual", "output")
@@ -112,7 +111,7 @@ fpt$SqReturn <- fpt$LogReturn^2
 cat("FPT return series: n =", nrow(fpt), "daily observations\n\n")
 
 # ============================================================================
-# PART 1: Detecting Structural Change in FPT's Volatility (Week 9 Part 2)
+# PART 1: Detecting Structural Change in FPT's Volatility 
 # ============================================================================
 
 # --- Step 1: 60-day rolling volatility (simple visual first look) -----------
@@ -172,7 +171,7 @@ print(regime_table, row.names = FALSE)
 write.csv(regime_table, file.path(out_dir, "fpt_regime_risk.csv"), row.names = FALSE)
 
 # ============================================================================
-# PART 2: Individual-Stock Moving-Average Crossover on FPT (Week 10 Part 1)
+# PART 2: Individual-Stock Moving-Average Crossover on FPT 
 # ============================================================================
 
 short_w <- 20   # ~1 trading month (fast average)
@@ -188,7 +187,7 @@ fpt_sma$SMA_long  <- rollapply(fpt_sma$Close, long_w,  mean, fill = NA, align = 
 fpt_sma$Signal <- ifelse(fpt_sma$SMA_short > fpt_sma$SMA_long, 1, 0)
 fpt_sma$Signal[is.na(fpt_sma$Signal)] <- 0
 
-# CRITICAL (Week 10 Slide 10): Avoid lookahead bias!
+
 # Use YESTERDAY's signal to calculate today's strategy return.
 fpt_sma$LaggedSignal <- dplyr::lag(fpt_sma$Signal, 1)
 fpt_sma$LaggedSignal[is.na(fpt_sma$LaggedSignal)] <- 0
