@@ -58,21 +58,14 @@ if (!interactive()) {
   pdf(NULL)
 }
 
-cat("======================================================================\n")
-cat("ECON60138 Individual Analysis - Student ID: 30065129\n")
-cat("Focal Company: FPT Corporation (FPT.VN) | Jan 2024 - Dec 2025\n")
-cat("Methods: Week 9 Part 2 (Structural Change) + Week 10 Part 1 (20/60 SMA)\n")
-cat("======================================================================\n\n")
-
-# Colour palette aligned with Canva presentation theme (Blue & White Minimalist)
-COL_BLUE   <- "#2E4BC6"  # Primary Cobalt Blue
-COL_NAVY   <- "#0E2841"  # Deep Navy (matching Week 9 & Week 10 R scripts)
-COL_ORANGE <- "#E97132"  # Signal Orange (matching Week 10 R script)
-COL_RED    <- "#C0392B"  # Break / Boundary Red
-COL_TEAL   <- "#156082"  # Secondary Accent Teal
-COL_GREY   <- "#7A8299"  # Neutral Grey for raw daily price
-COL_CARD   <- "#ECECF4"  # Soft Card Fill
-COL_GRID   <- "#E5E8F0"  # Clean Gridline
+COL_BLUE   <- "#2E4BC6"
+COL_NAVY   <- "#0E2841"
+COL_ORANGE <- "#E97132"
+COL_RED    <- "#C0392B"
+COL_TEAL   <- "#156082"
+COL_GREY   <- "#7A8299"
+COL_CARD   <- "#ECECF4"
+COL_GRID   <- "#E5E8F0"
 
 theme_clean <- function(base_size = 13.5) {
   theme_minimal(base_size = base_size) +
@@ -150,21 +143,16 @@ window_size <- 60
 fpt$RollSD <- rollapply(fpt$LogReturn, window_size, sd, fill = NA, align = "right")
 
 # --- Step 2: Formal OLS-CUSUM test (mean return vs volatility) --------------
-cat("=== PART 1: STRUCTURAL CHANGE TESTS ON FPT (WEEK 9 PART 2) ===\n")
-
-cat("\n1) OLS-CUSUM test on FPT's MEAN return (LogReturn ~ 1):\n")
 fpt_cusum_mean <- efp(LogReturn ~ 1, data = fpt, type = "OLS-CUSUM")
 sctest_mean <- sctest(fpt_cusum_mean)
 print(sctest_mean)
 
-cat("\n2) OLS-CUSUM test on FPT's VOLATILITY / squared returns (SqReturn ~ 1):\n")
 fpt_cusum_vol <- efp(SqReturn ~ 1, data = fpt, type = "OLS-CUSUM")
 sctest_vol <- sctest(fpt_cusum_vol)
 print(sctest_vol)
 
 # --- Step 3: Locate the break automatically with breakpoints() --------------
 fpt_bp <- breakpoints(SqReturn ~ 1, data = fpt)
-cat("\n3) breakpoints() summary for FPT squared returns (lower BIC = better fit):\n")
 print(summary(fpt_bp))
 cat("BIC-optimal breakpoint(s):", fpt_bp$breakpoints, "\n")
 
@@ -177,10 +165,6 @@ bic_vals   <- summary(fpt_bp)$RSS["BIC", ]
 cat(sprintf("BIC comparison: 0 breaks = %.1f | 1 break = %.1f | 2 breaks = %.1f\n",
             bic_vals[1], bic_vals[2], bic_vals[3]))
 cat("Best 1-break location: observation", break_idx, "-> Date:", format(break_date), "\n")
-cat("Note: CUSUM flags a statistically significant shift in volatility (p = 0.0117),\n")
-cat("      while BIC is nearly tied between 0 and 1 break (-5,783 vs -5,781).\n")
-cat("      Following Week 9 guidance, we report both honestly and examine risk\n")
-cat("      before vs after 13 March 2025.\n\n")
 
 # --- Step 4: Compare Full Sample vs Pre-Break vs Post-Break Risk ------------
 pre_seg  <- fpt %>% filter(Date <= break_date)
@@ -207,7 +191,6 @@ regime_table <- rbind(
   risk_summary(post_seg, "After 13 Mar 2025 (Volatile)")
 )
 
-cat("=== FPT RISK COMPARISON: FULL SAMPLE vs BEFORE / AFTER BREAK ===\n")
 print(regime_table, row.names = FALSE)
 write.csv(regime_table, file.path(out_dir, "fpt_regime_risk.csv"), row.names = FALSE)
 
@@ -275,15 +258,13 @@ sma_table <- rbind(
   summarise_sma(fpt_sma %>% filter(Date >  break_date), "After 13 Mar 2025 (Volatile Drop)")
 )
 
-cat("\n=== PART 2: FPT 20/60 MOVING-AVERAGE CROSSOVER vs BUY-AND-HOLD ===\n")
 print(sma_table, row.names = FALSE)
 write.csv(sma_table, file.path(out_dir, "fpt_sma_backtest.csv"), row.names = FALSE)
 
 # ============================================================================
-# PART 3: Plain-Language Charts & Executive R Dashboard (300 DPI PNGs)
+# PART 3: Charts & Dashboard
 # ============================================================================
 
-# Helper: contiguous buy-regime shading intervals
 get_rects <- function(dates, sig) {
   r <- rle(sig)
   ends   <- cumsum(r$lengths)
@@ -293,7 +274,7 @@ get_rects <- function(dates, sig) {
 }
 buy_rects <- get_rects(fpt_sma$Date, fpt_sma$LaggedSignal)
 
-# ---- Chart 0: Group Report Recap (FPT Closing Price Overview 2024-2025) ----
+# Chart 0: FPT Daily Closing Price
 p0 <- ggplot(fpt_px, aes(x = Date, y = Close / 1000)) +
   geom_area(fill = COL_BLUE, alpha = 0.10) +
   geom_line(colour = COL_BLUE, linewidth = 1.05) +
@@ -311,7 +292,7 @@ p0 <- ggplot(fpt_px, aes(x = Date, y = Close / 1000)) +
 print(p0)
 ggsave(file.path(out_dir, "00_fpt_price_overview.png"), p0, width = 8.6, height = 5.2, dpi = 300)
 
-# ---- Chart 1: 60-Day Rolling Volatility (Visual First Look - Week 9 Step 1) ----
+# Chart 1: 60-Day Rolling Volatility
 full_sd <- sd(fpt$LogReturn) * 100
 p1 <- ggplot(fpt, aes(x = Date, y = RollSD * 100)) +
   geom_hline(yintercept = full_sd, linetype = "dotted", colour = COL_GREY, linewidth = 0.85) +
@@ -332,12 +313,12 @@ p1 <- ggplot(fpt, aes(x = Date, y = RollSD * 100)) +
 print(p1)
 ggsave(file.path(out_dir, "01_fpt_rolling_vol.png"), p1, width = 9.0, height = 5.3, dpi = 300)
 
-# ---- Chart 2: Formal OLS-CUSUM Test on Volatility (Week 9 Step 2) ----------
+# Chart 2: Formal OLS-CUSUM Volatility Test
 cusum_df <- data.frame(
   Date  = fpt$Date,
   CUSUM = as.numeric(fpt_cusum_vol$process)[-1]
 )
-bound_95 <- 1.358  # 5% critical boundary for OLS-CUSUM Brownian bridge
+bound_95 <- 1.358
 peak_row <- cusum_df[which.max(abs(cusum_df$CUSUM)), ]
 
 p2 <- ggplot(cusum_df, aes(x = Date, y = CUSUM)) +
@@ -362,7 +343,7 @@ p2 <- ggplot(cusum_df, aes(x = Date, y = CUSUM)) +
 print(p2)
 ggsave(file.path(out_dir, "02_fpt_cusum.png"), p2, width = 9.0, height = 5.3, dpi = 300)
 
-# ---- Chart 3: Locating the Break on Squared Returns (Week 9 Step 3) --------
+# Chart 3: Squared Daily Returns & Breakpoint
 p3 <- ggplot(fpt, aes(x = Date, y = SqReturn * 10000)) +
   geom_col(fill = "#94A3B8", width = 1.2, alpha = 0.85) +
   geom_vline(xintercept = break_date, colour = COL_RED, linetype = "dashed", linewidth = 1.0) +
@@ -387,7 +368,7 @@ p3 <- ggplot(fpt, aes(x = Date, y = SqReturn * 10000)) +
 print(p3)
 ggsave(file.path(out_dir, "03_fpt_break_sqret.png"), p3, width = 9.0, height = 5.3, dpi = 300)
 
-# ---- Chart 4: Full Sample vs Pre-Break vs Post-Break Risk (VaR & Vol) ------
+# Chart 4: Pre-Break vs. Post-Break Risk
 risk_plot_df <- data.frame(
   Period = factor(rep(c("Before 13 Mar 2025\n(293 days)", "Full 2-Year Sample\n(495 days)", "After 13 Mar 2025\n(202 days)"), each = 2),
                   levels = c("Before 13 Mar 2025\n(293 days)", "Full 2-Year Sample\n(495 days)", "After 13 Mar 2025\n(202 days)")),
@@ -414,7 +395,7 @@ p4 <- ggplot(risk_plot_df, aes(x = Period, y = Value, fill = Metric)) +
 print(p4)
 ggsave(file.path(out_dir, "04_fpt_risk_regimes.png"), p4, width = 8.8, height = 5.3, dpi = 300)
 
-# ---- Chart 5: FPT Price + 20-Day & 60-Day SMAs + Structural Break Line -----
+# Chart 5: FPT 20/60-Day Moving-Average Signal
 p5 <- ggplot(fpt_sma, aes(x = Date)) +
   geom_rect(data = buy_rects, aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf),
             inherit.aes = FALSE, fill = COL_BLUE, alpha = 0.08) +
@@ -439,7 +420,7 @@ p5 <- ggplot(fpt_sma, aes(x = Date)) +
 print(p5)
 ggsave(file.path(out_dir, "05_fpt_price_sma.png"), p5, width = 9.0, height = 5.3, dpi = 300)
 
-# ---- Chart 6: FPT 20/60 Crossover vs Buy-and-Hold (Full & Across Break) ----
+# Chart 6: 20/60 Crossover vs. Buy-and-Hold Backtest
 p6 <- ggplot(fpt_sma, aes(x = Date)) +
   geom_hline(yintercept = 0, linetype = "dashed", colour = "#9CA3AF", linewidth = 0.5) +
   geom_vline(xintercept = break_date, linetype = "dashed", colour = COL_RED, linewidth = 0.85) +
@@ -464,7 +445,7 @@ p6 <- ggplot(fpt_sma, aes(x = Date)) +
 print(p6)
 ggsave(file.path(out_dir, "06_fpt_sma_backtest.png"), p6, width = 9.0, height = 5.4, dpi = 300)
 
-# ---- Chart 7: Executive R Dashboard (1920 x 1080 patchwork PNG) ------------
+# Chart 7: Executive R Dashboard
 kpi_df <- data.frame(
   x      = 1:4,
   title  = c(
@@ -553,8 +534,6 @@ dashboard <- p_kpi / ((d1 | d2) / (d3 | d4)) +
 print(dashboard)
 ggsave(file.path(out_dir, "07_fpt_dashboard.png"), dashboard, width = 12.8, height = 7.2, dpi = 150)
 
-cat("\nSaved all 8 FPT-only PNG charts and CSV tables to:", normalizePath(out_dir), "\n")
-cat("DONE\n")
 if (!interactive()) {
   invisible(dev.off())
   sink()
