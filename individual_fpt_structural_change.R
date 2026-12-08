@@ -1,27 +1,4 @@
-# ============================================================================
-# ECON60138 - Data Analytics for Finance
-# Assessment 2 - Individual Analysis (Student ID: 30065129)
-# Company: FPT Corporation (FPT.VN) | Period: Jan 2024 - Dec 2025 (FiinPro-X)
-# ============================================================================
-# This script extends our group report on FPT Corporation using TWO methods
-# from Weeks 9-10, focused strictly on FPT (no portfolio analysis):
-#
-#   PART 1 (Week 9 Part 2): Detecting Structural Change in FPT's Volatility
-#     1. 60-day rolling volatility plot (visual first look)
-#     2. Formal OLS-CUSUM test on mean return and on volatility (squared returns)
-#     3. breakpoints() + BIC check to locate where any shift happened
-#     4. Compare full-sample vs post-break risk (volatility & 95% Historical VaR)
-#
-#   PART 2 (Week 10 Part 1): Individual-Stock Moving-Average Crossover on FPT
-#     1. Build a 20-day (fast) vs 60-day (slow) simple moving average signal
-#     2. Lag the signal by 1 day to avoid lookahead bias
-#     3. Backtest against Buy-and-Hold (full sample, pre-break, and post-break)
-#
-#   PART 3: Export plain-language charts and one executive R dashboard
-#
-# Style & workflow directly follow Week 9 Part 2 - R Code.txt and
-# Week 10 - R Code.txt.
-# ============================================================================
+
 
 # 1. Load packages -----------------------------------------------------------
 user_lib <- Sys.getenv("R_LIBS_USER")
