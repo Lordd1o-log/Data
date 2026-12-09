@@ -10,10 +10,10 @@ suppressPackageStartupMessages({
   library(readxl)
   library(dplyr)
   library(ggplot2)
-  library(zoo)          # for rollapply(), na.approx()
-  library(strucchange)  # for efp(), sctest(), breakpoints()
-  library(patchwork)    # for combining plots into one R dashboard
-  library(scales)       # for clean percentage and comma labels
+  library(zoo)       
+  library(strucchange)  
+  library(patchwork)   
+  library(scales)      
 })
 
 if (file.exists("dataset.xlsx")) {
